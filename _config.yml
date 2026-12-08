@@ -1,0 +1,10 @@
+title: "FIRING TABLE"
+description: An ENIAC artillery duel for the dual-screen Commodore 128
+theme: jekyll-theme-cayman
+exclude:
+  - src
+  - tests
+  - tools
+  - Makefile
+  - build
+  - .venv

@@ -1,0 +1,9 @@
+The character-set designs (terrain, water, guns, ships, soldiers, explosions:
+tools/mkchars.py and the glyphs it generates), screenshots, the intro card and
+the documentation in this repository (docs/, docs/images/, docs/intro-card/)
+are (c) 2026 Nick DeMarco and licensed under the Creative Commons
+Attribution-NonCommercial 4.0 International license:
+https://creativecommons.org/licenses/by-nc/4.0/
+
+FIRING TABLE is an original game made for the Vintage Computer Federation
+museum. Its name, graphics, sounds and rules are its own.

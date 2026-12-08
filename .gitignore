@@ -13,3 +13,8 @@ build/
 .claude/settings.local.json
 # Agent worktrees (only used if an agent runs with worktree isolation)
 .claude/worktrees/
+
+# Python venv for tools/make_intro_card.py and tests/make_shots.py
+.venv/
+# release gate scratch
+release/*.prg
