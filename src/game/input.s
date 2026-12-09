@@ -45,9 +45,29 @@ inp_read:
         bne :+
         inc idle+1
 :       jsr docent
-        ; attract: FIRE on either port drops to the title
+        ; in a battle, FIRE on a computer-run army's port: that army joins
+        ; at the next turn (join_late)
         lda attract
-        beq :+
+        bne @aj
+        lda g_state
+        cmp #ST_INTRO
+        bcc @nj
+        cmp #ST_HIST
+        bcs @nj
+        ldx #1
+@jl:    lda jedge,x
+        and #$10
+        beq @jn
+        lda human,x
+        bne @jn
+        lda #1
+        sta joinreq,x
+        jsr click
+@jn:    dex
+        bpl @jl
+@nj:    rts
+@aj:
+        ; attract: FIRE on either port drops to the title
         lda jedge
         ora jedge+1
         and #$10

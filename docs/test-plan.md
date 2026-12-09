@@ -175,8 +175,8 @@ Machine: ______ Date/Time: ______ Tester: ______ Disk image hash (sha256, first 
 | 5 | Joystick port 1: up/down/left/right/fire | Elevation/charge change, fire starts | [ ] | |
 | 6 | Joystick port 2: same | Same | [ ] | |
 | 7 | Swap joysticks once, confirm port assignment | Port 1 = Green (left screen), port 2 = Tan | [ ] | |
-| 8 | Start 1-player, wait JOIN countdown (stopwatch 3 s) | CPU joins | [ ] | |
-| 9 | Start 2-player: second FIRE in countdown joins | Both human | [ ] | |
+| 8 | Start 1-player: FIRE once, then FIRE again on the same joystick | Battle starts at once, other army = computer (`PRESS FIRE: JOIN` on its screen) | [ ] | |
+| 9 | Start 2-player: FIRE on port 1, walk over, FIRE on port 2 within 10 s (also try port 2 first). Then in a 1-player battle press FIRE on the computer's joystick | Both human (each joystick aims its own gun); late join: `... ARMY JOINS THE BATTLE!` at that army's next turn | [ ] | |
 | 10 | Fire shells at angles 10/45/80 charge 99 | Shell crosses the bezel, both monitors, trail continuous at the boundary | [ ] | |
 | 11 | Fire above top: angle 90 | Marker on separator row, shell comes back | [ ] | |
 | 12 | Fire off left and right edges | Clean exit, SHORT/LONG text | [ ] | |

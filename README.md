@@ -37,12 +37,14 @@ Requested by Jeff Brace (VCF) on 2026-12-07 for the museum's dual-screen C128. W
 
 - **Up / down:** elevation, 0 to 90 degrees. **Left / right:** powder charge, 20 to 99. Hold to repeat.
 - **FIRE:** fire. Only the army whose turn it is can aim or fire; the other joystick does nothing.
-- **Starting:** press FIRE on either joystick at the title. The other army then has 3 seconds to press FIRE on its own joystick to join; if nobody does, the computer takes that gun.
+- **1 player:** press FIRE on your joystick at the title. The join screen gives the other army 10 seconds; press FIRE again to start against the computer at once.
+- **2 players:** both press FIRE at the title, together or one after the other: after the first FIRE, the join screen tells the other army which joystick to use and counts down 10 seconds.
+- **Join any time:** while the computer runs an army, that army's screen says `PRESS FIRE: JOIN`. Press FIRE on its joystick and the army is yours from its next turn (`TAN ARMY JOINS THE BATTLE!`).
 - **Rounds:** turns alternate. Hit the enemy gun or ship to win the round. After 10 shots each with no hit it is CEASE FIRE and the round is drawn.
 - **Match:** first to 3 round wins, or the best after 7 rounds (level = the battle is a draw).
 - **Battlefields:** land against land, sea against sea, land against sea and sea against land. The terrain, the guns' positions and the conditions are new every round, and every battlefield has been checked to be winnable.
 - **The firing table:** for the current charge it lists, for elevations 10 to 80, how far the shell goes (range at your gun's height), its time of flight and its highest point, under the round's wind, temperature and altitude. `>` marks the row nearest the target. Below it: the target's distance and height, and where your last shot landed.
-- **Idle:** if a human gunner does nothing for 45 seconds, the computer takes that gun. Left alone on the title for 30 seconds, the game plays itself (computer against computer, all four battlefields) with a short ENIAC history card between battles. FIRE on either joystick goes back to the title.
+- **Idle:** if a human gunner does nothing for 45 seconds, the computer takes that gun (press FIRE on that joystick to take it back). Left alone on the title for 30 seconds, the game plays itself (computer against computer, all four battlefields) with a short ENIAC history card between battles. FIRE on either joystick goes back to the title.
 
 ## Installing on a real C128 (step by step)
 
@@ -70,7 +72,8 @@ A plain file copy of the `.d64` onto a floppy does not work: the image must be w
 
 1. Turn the monitors and the drive on, then the C128, in **C128 mode** (do not hold the C= key; the 40/80 key does not matter, the game uses both screens).
 2. Type `DLOAD "FIRING TABLE",U8` and press RETURN. Wait for `READY.` (about 20 seconds from a 1571).
-3. Type `RUN` and press RETURN. The title appears on both monitors. Press FIRE.
+3. Type `RUN` and press RETURN. The title appears on both monitors.
+4. **1 player:** press FIRE on one joystick. **2 players:** both press FIRE (the second player has 10 seconds after the first).
 
 Do not touch anything while the drive light is on. To check the disk first: `DIRECTORY U8` shows one program, `FIRING TABLE`.
 
@@ -82,6 +85,7 @@ Do not touch anything while the drive light is on. To check the disk first: `DIR
 | The 40-column screen says **FIRING TABLE CANNOT START** | The 80-column chip did not answer. Switch off, wait 10 seconds, switch on, load again. The game does not run on one screen. |
 | Blank or black-and-white 80-column screen | The 80-column monitor is on the wrong port or is not in RGBI mode. |
 | Joystick does nothing | Green is port 1, Tan is port 2, and only the army whose turn it is can aim. |
+| Always 1 player | v1.0 gave the second player only 3 seconds. Use v1.1 or later; in a battle, press FIRE on the computer's joystick to join. |
 | Anything stuck | Hold CTRL + C= + F7 for half a second (full reset), or press the reset button and load again. |
 
 RUN/STOP and RESTORE are switched off on purpose. The [real-machine checklist](docs/test-plan.md#6-real-machine-pre-museum-checklist-print-this-page) lists everything to try before the doors open.
@@ -124,7 +128,8 @@ Everything is tested in the VICE x128 emulator against the **same program that i
 | 6502 vs model | the shipped integrator against the model, bit for bit | 305,760 flights |
 | Generator | terrain, guns and conditions against the model | 1,600 battlefields (400 seeds x 4 modes) |
 | Shots | real shots through the game, including every kind of edge case: blast-edge hits and misses, screen-seam crossings, shells above the top of the screen, off either edge, short shots | 160 shots; trails cell by cell and the LONG/SHORT result after every miss compared with the model |
-| Turns | title, join, clamps, inactive joystick, simultaneous FIRE, FIRE held across turns, idle takeover, cease fire, drawn round, drawn battle, first to 3, attract exit, volunteer keys, rapid input, the 80-column error screen | 38 checks |
+| Players | choosing 1 or 2 players at real speed with human delays (6 and 8 s between the two FIRE presses), FIRE twice for 1 player, same-frame FIRE, the 10 s countdown, late join on the computer's joystick, attract; the words on both screens read back | 36 checks |
+| Turns | title, join, clamps, inactive joystick, simultaneous FIRE, FIRE held across turns, idle takeover, cease fire, drawn round, drawn battle, first to 3, attract exit, volunteer keys, rapid input, the 80-column error screen | 39 checks |
 | Playthroughs | computer vs computer in all four battlefields, start to finish, with screenshots of both screens and a cell-by-cell check of both screens against the game state | 4 modes x 2 battles |
 | Frame budget | no aiming or flight frame longer than one NTSC frame (measured with a CIA timer in the game) | every frame of every test |
 | Soak | attract mode for 6 emulated hours | ~130 battles |
@@ -162,6 +167,11 @@ tests/         VICE harness (ftvice.py, ftcompose.py) and the test suites, run_r
 docs/          design documents, intro card, screenshots
 release/       the tested disk images
 ```
+
+## Changes
+
+- **v1.1 (2026-12-09):** 2-player games work. The first run on the museum's real C128 always went 1-player: after the first FIRE the other army had only 3 seconds to press FIRE, the title did not say how to get 2 players, and once the computer had a gun nobody could take it back. Now the title says `1 PLAYER: PRESS FIRE` / `2 PLAYERS: BOTH PRESS FIRE`, the join screen names the other army's joystick port and counts down 10 seconds, FIRE twice starts 1-player at once, and FIRE on the computer's joystick during a battle hands that army to a person from its next turn. New gate test: `tests/test_join_vice.py`.
+- **v1.0 (2026-12-08):** first release.
 
 ## Credits
 

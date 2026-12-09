@@ -17,6 +17,9 @@ blocks the release (docs/test-plan.md G9).
                 scores, input, idle, cease fire, draws (test_turns_vice)
   G6 soak       attract mode for 6 emulated hours (test_soak_vice)
   G7 docent     docent chords (test_turns_vice session C)
+  G5 players    choosing 1 or 2 players the way people do it, at real speed,
+                with the words on both screens read back; late join
+                (test_join_vice)
 
 --quick: smaller counts (for a fast check while developing; not a release).
 VICE runs go 3 at a time.
@@ -94,6 +97,7 @@ def main():
         ("G4 generator vs model", ["tests/test_world_vice.py", "40" if QUICK else "400"], "world.log"),
         ("G3 shots and screen seam", ["tests/test_flight_vice.py", "40" if QUICK else "160"], "flight.log"),
         ("G5/G7 turns, scores, docent", ["tests/test_turns_vice.py"], "turns.log"),
+        ("G5 1 or 2 players, late join", ["tests/test_join_vice.py"], "join.log"),
         ("G6 attract soak", ["tests/test_soak_vice.py", "0.5" if QUICK else "6"], "soak.log"),
     ] + [("G5 mode %d playthrough" % m, ["tests/test_game_vice.py", str(m), "1" if QUICK else "2"], "game-%d.log" % m)
          for m in range(4)]

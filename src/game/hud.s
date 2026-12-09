@@ -203,7 +203,17 @@ hud_side:
         ldx #0
         ldy #58
         jsr at2
-:       lda side
+:       ldx hs                  ; a computer-run army: how to take it
+        lda human,x
+        bne @hum
+        COLOR C_HUD
+        lda attract
+        beq :+
+        PRT "DEMO: PRESS FIRE"
+        jmp @aim
+:       PRT "PRESS FIRE: JOIN"
+        jmp @aim
+@hum:   lda side
         cmp hs
         bne @wait
         lda turn_on
@@ -216,10 +226,10 @@ hud_side:
         adc #1
         ldx #2
         jsr pnum8
-        PRT "/10 FIRE"
+        PRT "/10 FIRE "
         jmp @aim
 @wait:  COLOR C_DIM
-        PRT "     HOLD FIRE"
+        PRT "     HOLD FIRE  "
 @aim:   ; row 1: own angle and charge
         COLOR C_HUD
         lda hs

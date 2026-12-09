@@ -61,7 +61,7 @@ c.circle(ax + 128, ay + 4, 3.5, stroke=0, fill=1)
 
 # ---------------------------------------------------------------- how to start
 y = top - bh - 10
-ph = 152
+ph = 176
 c.setFillColor(SCREEN_BG)
 c.roundRect(M, y - ph, W - 2 * M, ph, 8, stroke=0, fill=1)
 c.setStrokeColor(SCREEN_FG)
@@ -81,11 +81,13 @@ c.setFont("Courier-Bold", 26)
 c.drawCentredString(W / 2, y - 106, COMMAND)
 c.setFillColor(white)
 c.setFont("Helvetica-Bold", 14)
-c.drawString(M + 18, y - 138, "3.  When it says READY, type RUN and press RETURN.  Then press FIRE!")
+c.drawString(M + 18, y - 138, "3.  When it says READY, type RUN and press RETURN.")
+c.setFillColor(YELLOW)
+c.drawString(M + 18, y - 161, "4.  1 PLAYER: press FIRE.     2 PLAYERS: BOTH joysticks press FIRE.")
 y -= ph + 12
 
 # ---------------------------------------------------------------- the two screens
-sh = 150
+sh = 118
 shots = [(LEFT, "LEFT SCREEN", "80 columns: the Green army"),
          (RIGHT, "RIGHT SCREEN", "40 columns: the Tan army")]
 imgs = [Image.open(p).convert("RGB") for p, _, _ in shots]
@@ -148,8 +150,9 @@ right = [
               "joystick in <b>port 2</b>.", LI.clone("c0", bulletText="•")),
     Paragraph("<b>Up / down</b>: elevation, 0 to 90 degrees.", LI.clone("c1", bulletText="•")),
     Paragraph("<b>Left / right</b>: powder charge, 20 to 99.", LI.clone("c2", bulletText="•")),
-    Paragraph("<b>FIRE</b>: fire the gun. No partner? The computer takes the other gun.",
-              LI.clone("c3", bulletText="•")),
+    Paragraph("<b>FIRE</b>: fire the gun.", LI.clone("c3", bulletText="•")),
+    Paragraph("<b>Playing the computer?</b> A friend can join any time: press FIRE on the computer's "
+              "joystick, and that army is yours from its next turn.", LI.clone("c4", bulletText="•")),
 ]
 xl, xr = M + 4, M + 4 + colw + 22
 y_left = block(left, xl, y, colw)

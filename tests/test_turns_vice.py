@@ -4,7 +4,7 @@ game, driven by injected joystick and key input (inj_magic = $A5).
 
 Sessions (each a fresh x128):
  A  one human (Green) vs computer:
-    title mode select wraps both ways; join times out after 3 s (Tan is the
+    title mode select wraps both ways; join times out after 10 s (Tan is the
     computer); elevation clamps at 0 and 90, charge at 20 and 99 under held
     input; the table is recomputed for the new charge; the inactive (Tan)
     joystick moves nothing and fires nothing; FIRE on both ports in the
@@ -69,7 +69,7 @@ def session_a():
         f0 = v.w("frame")
         v.wait_state("INTRO", 60)
         f1 = v.w("frame")
-        check("join times out after about 3 s", 150 <= (f1 - f0) % 65536 <= 260, "%d frames" % ((f1 - f0) % 65536))
+        check("join times out after about 10 s", 570 <= (f1 - f0) % 65536 <= 700, "%d frames" % ((f1 - f0) % 65536))
         check("Green human, Tan computer", v.peek("human", 2) == [1, 0])
         v.warp(True)
         v.wait_state("AIM", 60)
@@ -104,6 +104,8 @@ def session_a():
         v.inject()
         v.frames(10)
         check("Tan joystick ignored on Green's turn", (v.b("aim_ang+1"), v.b("aim_chg+1"), v.w("shots_tot"), v.b("g_state"), v.b("side")) == (a1, c1, shots, ST["AIM"], 0))
+        check("... but its FIRE asks for Tan to join (late join)", v.peek("joinreq", 2) == [0, 1])
+        v.poke("joinreq", 0, 0)                  # this session keeps Tan on the computer
         # simultaneous FIRE, hammering during the flight
         v.pokes([("aim_ang", [45]), ("aim_chg", [60])])
         v.inject(p1=FIRE, p2=FIRE)
@@ -112,6 +114,7 @@ def session_a():
             v.inject(p1=FIRE if i & 1 else 0, p2=FIRE if i & 1 else 0)
             v.frames(2)
         v.inject()
+        v.poke("joinreq", 0, 0)
         v.wait(lambda: v.b("g_state") not in (ST["FLIGHT"], ST["IMPACT"]), timeout=120, what="end of shot")
         v.warp(True)
         check("FIRE on both ports + hammering = exactly one shot", v.w("shots_tot") == shots + 1 and v.b("lastshooter") == 0,

@@ -279,6 +279,8 @@ f_t:        .res 1
 f_i:        .res 1
 ; game
 human:      .res 2
+joinreq:    .res 2              ; FIRE on a computer-run port: that army joins at the next turn
+jfirst:     .res 1              ; join screen: the side that pressed FIRE first
 attract:    .res 1
 amode:      .res 1
 score:      .res 2
@@ -686,6 +688,8 @@ title:
         sta tb_on
         sta human
         sta human+1
+        sta joinreq
+        sta joinreq+1
         sta idle
         sta idle+1
         jsr cls_both
@@ -740,17 +744,23 @@ title:
         sta mode
         jsr click
         jsr title_mode
-@f:     lda jedge
-        and #$10
+@f:     lda jedge           ; FIRE: that army plays (both in one frame:
+        and #$10                ; two players at once)
         beq :+
         lda #1
         sta human
-        jmp join
 :       lda jedge+1
         and #$10
         beq :+
         lda #1
         sta human+1
+:       lda human
+        and human+1
+        beq :+
+        jmp match               ; both: no join screen needed
+:       lda human
+        ora human+1
+        beq :+
         jmp join
 :       lda idle+1
         cmp #>1800              ; 30 s without input: attract
@@ -811,17 +821,22 @@ title_draw:
         jsr at2
         PRT "READ THE TABLE, PICK YOUR ANGLE, FIRE ACROSS BOTH SCREENS. 3 HITS WIN."
         COLOR COL_YELLOW
-        lda #20
+        lda #19
         ldx #0
-        ldy #22
+        ldy #13
         jsr at2
-        PRT "PRESS FIRE ON EITHER JOYSTICK TO PLAY"
-        COLOR C_DIM
+        PRT "1 PLAYER: PRESS FIRE.    2 PLAYERS: BOTH PRESS FIRE."
+        COLOR C_HUD
+        lda #21
+        ldx #0
+        ldy #9
+        jsr at2
+        PRT "PLAYING THE COMPUTER? A FRIEND CAN JOIN ANY TIME: PRESS FIRE"
         lda #22
         ldx #0
-        ldy #19
+        ldy #11
         jsr at2
-        PRT "NO PARTNER? THE COMPUTER TAKES THE OTHER GUN."
+        PRT "ON THE OTHER JOYSTICK, AND THAT ARMY IS YOURS FROM ITS NEXT TURN."
         ; VIC (right)
         MASK 1
         COLOR COL_YELLOW
@@ -855,11 +870,16 @@ title_draw:
         jsr at2
         PRT "BATTLEFIELD (LEFT/RIGHT):"
         COLOR COL_YELLOW
-        lda #20
-        ldx #2
+        lda #19
+        ldx #10
         ldy #0
         jsr at2
-        PRT "PRESS FIRE ON EITHER JOYSTICK"
+        PRT "1 PLAYER: PRESS FIRE"
+        lda #21
+        ldx #7
+        ldy #0
+        jsr at2
+        PRT "2 PLAYERS: BOTH PRESS FIRE"
         ; fall through
 title_mode:
         MASK 1
@@ -876,59 +896,94 @@ title_mode:
         jmp mode_name
 
 ; ------------------------------------------------------------ join
+; join: one army has pressed FIRE. The other has 10 s to press FIRE on its
+; own joystick (2 players); the first army can press FIRE again to play the
+; computer at once. Both screens say so.
+JOIN_SECS = 10
 join:
         lda #ST_JOIN
         sta g_state
-        lda #3
+        ldx #0
+        lda human
+        bne :+
+        inx
+:       stx jfirst
+        lda #JOIN_SECS
         sta cnt+1
         jsr cls_both
-@sec:   MASK 3
+        MASK 3
         COLOR COL_YELLOW
-        lda #10
+        lda #8
         ldx #4
         ldy #24
         jsr at2
-        lda human
-        beq :+
+        lda jfirst
+        bne :+
         PRT "GREEN ARMY IS READY!"
         jmp :++
-:       PRT "TAN ARMY IS READY!  "
-:       lda #12
+:       PRT "TAN ARMY IS READY!"
+:       COLOR COL_WHITE
+        lda #11
         ldx #4
         ldy #24
         jsr at2
-        COLOR C_HUD
-        lda human
-        beq :+
-        PRT "TAN ARMY: PRESS FIRE ON PORT 2"
+        PRT "2 PLAYERS? "
+        lda jfirst
+        bne :+
+        PRT "TAN ARMY: PRESS FIRE"
+        lda #12
+        ldx #4
+        ldy #24
+        jsr at2
+        PRT "ON JOYSTICK PORT 2 (RIGHT SCREEN)."
         jmp :++
-:       PRT "GREEN ARMY: PRESS FIRE, PORT 1"
-:       lda #14
+:       PRT "GREEN ARMY: PRESS FIRE"
+        lda #12
         ldx #4
         ldy #24
         jsr at2
-        PRT "TO JOIN, OR THE COMPUTER PLAYS  "
+        PRT "ON JOYSTICK PORT 1 (LEFT SCREEN)."
+:       COLOR C_HUD
+        lda #15
+        ldx #4
+        ldy #24
+        jsr at2
+        PRT "1 PLAYER? PRESS FIRE AGAIN TO"
+        lda #16
+        ldx #4
+        ldy #24
+        jsr at2
+        PRT "PLAY THE COMPUTER NOW."
+@sec:   MASK 3
+        COLOR COL_YELLOW
+        lda #19
+        ldx #4
+        ldy #24
+        jsr at2
+        PRT "THE COMPUTER JOINS IN "
         lda cnt+1
-        ldx #1
+        ldx #2
         jsr pnum8
+        PRT " S"
+        jsr click
         lda #60
         sta cnt
-:       jsr frame_tick
-        lda jedge
+@f:     jsr frame_tick
+        ldx jfirst              ; the first army again: play the computer
+        lda jedge,x
         and #$10
-        beq :+
-        lda #1
-        sta human
-:       lda jedge+1
-        and #$10
-        beq :+
-        lda #1
-        sta human+1
-:       lda human
-        and human+1
         bne @go
-        dec cnt
-        bne :---
+        txa
+        eor #1
+        tax
+        lda jedge,x             ; the other army: two players
+        and #$10
+        beq :+
+        lda #1
+        sta human,x
+        jmp @go
+:       dec cnt
+        bne @f
         dec cnt+1
         beq @go
         jmp @sec
@@ -943,6 +998,8 @@ attract_go:
         lda #0
         sta human
         sta human+1
+        sta joinreq
+        sta joinreq+1
         lda amode
         and #3
         sta mode
@@ -1031,6 +1088,7 @@ round:
 
 ; ------------------------------------------------------------ turn
 turn:
+        jsr join_late
         lda #ST_AIM
         sta g_state
         lda first_turn
@@ -1477,6 +1535,34 @@ history:
         jsr wait_n
         jmp attract_go
 
+; join_late: an army whose FIRE was pressed while the computer ran its
+; gun is a human army from this turn on
+join_late:
+        ldx #1
+@l:     lda joinreq,x
+        beq @n
+        lda #0
+        sta joinreq,x
+        lda #1
+        sta human,x
+        stx jfirst
+        txa
+        bne :+
+        lda #<m_join0
+        ldx #>m_join0
+        jmp :++
+:       lda #<m_join1
+        ldx #>m_join1
+:       jsr msg
+        jsr click
+        lda #90
+        jsr wait_n
+        jsr msg_clear
+        ldx jfirst
+@n:     dex
+        bpl @l
+        rts
+
 ; ------------------------------------------------------------ aim
 ; aim_human: joystick moves the gun; FIRE fires. 45 s idle: computer.
 aim_human:
@@ -1520,6 +1606,7 @@ aim_human:
         lda #<m_takeover
         ldx #>m_takeover
         jsr msg
+        jsr hud_turn
         jsr cyc_restart
         lda #90
         jsr wait_n
@@ -1818,6 +1905,8 @@ m_gmatch:   .byte "GREEN ARMY WINS THE BATTLE!", 0
 m_tmatch:   .byte "TAN ARMY WINS THE BATTLE!", 0
 m_dmatch:   .byte "THE BATTLE IS A DRAW!", 0
 m_takeover: .byte "NO ONE THERE? THE COMPUTER TAKES OVER.", 0
+m_join0:    .byte "GREEN ARMY JOINS THE BATTLE!", 0
+m_join1:    .byte "TAN ARMY JOINS THE BATTLE!", 0
 
 ; history card: row, text pointer; $FF ends
 hist_vdc:
